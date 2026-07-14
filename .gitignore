@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+resultados_defectos_acero.zip
+encargo_*.md
+.claude/settings.local.json

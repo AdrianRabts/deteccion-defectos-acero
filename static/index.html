@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detección de Defectos en Superficie de Acero</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badges">
+        <span class="badge">UNEMI</span>
+        <span class="badge">Inteligencia Artificial</span>
+        <span class="badge">NEU Dataset</span>
+        <span class="badge">TensorFlow</span>
+      </div>
+      <h1 class="hero-title">Detección de Defectos en<br><span class="accent">Superficie de Acero</span></h1>
+      <p class="hero-subtitle">Comparación de cuatro arquitecturas CNN mediante Transfer Learning</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============ PANEL DE CLASIFICACIÓN ============ -->
+    <section class="panel" id="panel-clasificacion">
+
+      <!-- Columna izquierda: entrada -->
+      <div class="card input-card">
+        <h2 class="card-title"><span class="step-num">1</span> Imagen a analizar</h2>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Subir imagen">
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/bmp,image/webp,.bmp" hidden>
+          <div class="dropzone-empty" id="dropzone-empty">
+            <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p class="dz-main">Arrastra una imagen aquí</p>
+            <p class="dz-sub">o haz clic para explorar &middot; JPG · PNG · BMP</p>
+          </div>
+          <div class="dropzone-preview hidden" id="dropzone-preview">
+            <img id="preview-img" alt="Vista previa de la imagen cargada">
+            <div class="preview-meta">
+              <span id="preview-name"></span>
+              <button class="btn-ghost" id="btn-clear" type="button" title="Quitar imagen">✕ Quitar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="file-actions">
+          <button type="button" class="btn-file-action" id="btn-select-file">
+            <svg class="fa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            Seleccionar archivo
+          </button>
+          <button type="button" class="btn-file-action btn-camera" id="btn-camera">
+            <svg class="fa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            Usar cámara
+          </button>
+          <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+        </div>
+
+        <h2 class="card-title mt"><span class="step-num">2</span> Arquitectura CNN</h2>
+        <div class="chips" id="model-chips" role="radiogroup" aria-label="Selección de modelo">
+          <!-- chips generados por JS -->
+        </div>
+
+        <button class="btn-primary" id="btn-classify" type="button" disabled>
+          <span class="btn-label">Clasificar defecto</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Columna derecha: resultados -->
+      <div class="card results-card" id="results-card">
+        <div class="results-empty" id="results-empty">
+          <svg class="re-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+          <p class="re-main">Los resultados aparecerán aquí</p>
+          <p class="re-sub">Sube una imagen de superficie de acero y pulsa «Clasificar defecto»</p>
+        </div>
+
+        <div class="results-loading hidden" id="results-loading">
+          <div class="loader"></div>
+          <p>Analizando imagen<span class="dots"></span></p>
+          <p class="re-sub">Calculando mapa de activación...</p>
+        </div>
+
+        <div class="results-content hidden" id="results-content">
+          <!-- Tarjeta principal de predicción -->
+          <div class="prediction-main">
+            <div class="prediction-head">
+              <div>
+                <p class="pm-label">Defecto detectado</p>
+                <h3 class="pm-class" id="pred-nombre"></h3>
+                <p class="pm-tech" id="pred-clase"></p>
+              </div>
+              <div class="pm-conf">
+                <span class="pm-conf-value" id="pred-conf"></span>
+                <span class="pm-conf-label">confianza</span>
+              </div>
+            </div>
+            <p class="pm-desc" id="pred-desc"></p>
+            <div class="conf-level" id="conf-level">
+              <span class="conf-level-dot" aria-hidden="true"></span>
+              <span class="conf-level-text" id="conf-level-text"></span>
+            </div>
+            <div class="pm-meta">
+              <span class="meta-pill" id="pred-modelo"></span>
+              <span class="meta-pill" id="pred-tiempo"></span>
+            </div>
+          </div>
+
+          <!-- Análisis Grad-CAM -->
+          <div class="gradcam-card hidden" id="gradcam-card">
+            <h4 class="results-subtitle gradcam-title">Análisis Grad-CAM</h4>
+            <p class="gradcam-sub">Zonas que activaron la red neuronal</p>
+            <div class="gradcam-images">
+              <div class="gradcam-img-box">
+                <img id="gradcam-heatmap" alt="Mapa de calor Grad-CAM superpuesto">
+              </div>
+            </div>
+            <div class="gradcam-legend">
+              <div class="gradcam-legend-bar"></div>
+              <span class="gradcam-legend-text">Azul = baja activación · Rojo = alta activación</span>
+            </div>
+            <p class="gradcam-note">La zona roja indica dónde el modelo detectó el patrón del defecto.</p>
+          </div>
+
+          <!-- Barras de probabilidad -->
+          <h4 class="results-subtitle">Distribución de probabilidades</h4>
+          <div class="prob-bars" id="prob-bars"></div>
+
+          <!-- Comparación de modelos -->
+          <h4 class="results-subtitle">Comparación de arquitecturas</h4>
+          <div class="consensus-banner hidden" id="consensus-banner"></div>
+          <div class="compare-grid" id="compare-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HISTORIAL DE PREDICCIONES ============ -->
+    <section class="section hidden" id="section-historial">
+      <h2 class="section-title">Historial de esta sesión</h2>
+      <div class="history-wrap">
+        <div class="history-row" id="history-row"></div>
+      </div>
+    </section>
+
+    <!-- ============ GALERÍA DE EJEMPLOS ============ -->
+    <section class="section hidden" id="section-ejemplos">
+      <h2 class="section-title">Imágenes de muestra del dataset NEU</h2>
+      <p class="section-sub">Haz clic en una miniatura para cargarla en el panel de clasificación.</p>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- ============ SOBRE EL PROYECTO ============ -->
+    <section class="section" id="section-about">
+      <h2 class="section-title">Sobre el proyecto</h2>
+      <p class="section-sub">Seis tipos de defectos superficiales en acero laminado en caliente, clasificados con redes neuronales convolucionales entrenadas sobre el NEU Surface Defect Database (1800 imágenes).</p>
+
+      <div class="defects-grid">
+        <div class="defect-card"><h5>Craquelado</h5><p class="defect-tech">Crazing</p><p>Red de grietas finas superficiales</p></div>
+        <div class="defect-card"><h5>Inclusión</h5><p class="defect-tech">Inclusion</p><p>Partículas extrañas incrustadas en la superficie</p></div>
+        <div class="defect-card"><h5>Parches</h5><p class="defect-tech">Patches</p><p>Manchas irregulares de tonalidad distinta</p></div>
+        <div class="defect-card"><h5>Superficie picada</h5><p class="defect-tech">Pitted_Surface</p><p>Pequeños hoyos o picaduras dispersas</p></div>
+        <div class="defect-card"><h5>Escamas de laminado</h5><p class="defect-tech">Rolled-in_Scale</p><p>Óxido incrustado durante el laminado</p></div>
+        <div class="defect-card"><h5>Rayones</h5><p class="defect-tech">Scratches</p><p>Líneas alargadas por fricción mecánica</p></div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-card"><h5>ResNet50</h5><p class="metric-acc">99.63<span>%</span></p><p class="metric-sub">F1 0.9963 · 23.5 M parámetros</p></div>
+        <div class="metric-card"><h5>DenseNet121</h5><p class="metric-acc">99.63<span>%</span></p><p class="metric-sub">F1 0.9963 · 7.0 M parámetros</p></div>
+        <div class="metric-card"><h5>MobileNetV2</h5><p class="metric-acc">99.26<span>%</span></p><p class="metric-sub">F1 0.9926 · 2.26 M parámetros</p></div>
+        <div class="metric-card"><h5>EfficientNetB0</h5><p class="metric-acc">98.52<span>%</span></p><p class="metric-sub">F1 0.9852 · 4.0 M parámetros</p></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Proyecto académico — Componente Práctico 2, Inteligencia Artificial, UNEMI.
+    </footer>
+  </main>
+
+  <!-- Toast de errores -->
+  <div class="toast hidden" id="toast" role="alert"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
